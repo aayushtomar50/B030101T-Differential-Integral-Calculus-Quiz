@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B030101T · Differential &amp; Integral Calculus</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#FAFAFA',
+            surface: '#FFFFFF',
+            hairline: '#E4E4E7',
+            ink: '#18181B',
+            muted: '#71717A',
+            correct: '#166534',
+            incorrect: '#991B1B',
+            review: '#92400E',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAFAFA;
+      color: #18181B;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .katex {
+      font-size: 1.04em;
+    }
+    .katex-display {
+      margin: 0.75em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans bg-canvas text-ink flex flex-col">
+
+  <!-- Sticky Minimal Top Bar -->
+  <header class="sticky top-0 z-30 bg-surface border-b border-hairline">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- Title -->
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="font-mono text-xs font-medium text-muted tracking-tight shrink-0">B030101T</span>
+        <span class="text-hairline hidden sm:inline">/</span>
+        <h1 class="text-sm font-medium text-ink truncate hidden sm:block">Differential &amp; Integral Calculus</h1>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Mode Switch -->
+        <div class="inline-flex items-center border border-hairline rounded-md p-0.5 bg-canvas text-xs" role="group" aria-label="Quiz Mode">
+          <button id="modeExamBtn" type="button" class="px-2.5 py-1 rounded font-medium transition-colors">Exam</button>
+          <button id="modePracticeBtn" type="button" class="px-2.5 py-1 rounded font-medium transition-colors">Practice</button>
+        </div>
+
+        <!-- Timer -->
+        <div class="flex items-center gap-1.5 border border-hairline rounded-md px-2.5 py-1 bg-surface">
+          <span id="timerDisplay" class="font-mono text-xs font-medium tabular-nums text-ink">02:00:00</span>
+          <button id="timerToggleBtn" type="button" class="text-[11px] text-muted hover:text-ink transition-colors pl-1 border-l border-hairline" title="Pause or resume timer">
+            Pause
+          </button>
+        </div>
+
+        <!-- Questions Drawer Toggle -->
+        <button id="drawerToggleBtn" type="button" class="inline-flex items-center gap-1.5 border border-hairline rounded-md px-2.5 py-1.5 text-xs font-medium text-ink bg-surface hover:bg-canvas transition-colors">
+          <span>Questions</span>
+          <span id="answeredCounter" class="font-mono text-[11px] text-muted tabular-nums">0/75</span>
+        </button>
+
+        <!-- Submit Button -->
+        <button id="submitTopBtn" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium bg-ink text-white hover:bg-zinc-800 transition-colors">
+          Submit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full">
+    <!-- Active Quiz View -->
+    <section id="quizView" class="max-w-[720px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <!-- Metadata Row -->
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <span id="questionMeta" class="font-mono text-xs text-muted tabular-nums">Question 1 of 75</span>
+          <span id="reviewStatusBadge" class="hidden text-[11px] font-medium text-review border border-amber-200 bg-amber-50/70 px-2 py-0.5 rounded">Marked for review</span>
+        </div>
+        <button id="markReviewBtn" type="button" class="text-xs text-muted hover:text-ink transition-colors inline-flex items-center gap-1.5 py-1 px-2 rounded border border-transparent hover:border-hairline">
+          <span id="markReviewLabel">Mark for review</span>
+          <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded border border-hairline bg-surface text-muted">M</kbd>
+        </button>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-surface border border-hairline rounded-lg p-5 sm:p-7">
+        <!-- Question Stem -->
+        <div id="questionText" class="text-[15px] sm:text-base leading-relaxed text-ink font-normal mb-6"></div>
+
+        <!-- Options List -->
+        <div id="optionsContainer" class="space-y-2.5" role="radiogroup" aria-label="Answer options"></div>
+
+        <!-- Action Row (Clear / Show Solution) -->
+        <div class="mt-5 pt-4 border-t border-hairline flex items-center justify-between gap-3">
+          <button id="clearSelectionBtn" type="button" class="text-xs text-muted hover:text-ink transition-colors disabled:opacity-35 disabled:pointer-events-none">
+            Clear selection
+          </button>
+          <button id="toggleSolutionBtn" type="button" class="hidden text-xs font-medium text-ink hover:underline">
+            Show solution
+          </button>
+        </div>
+      </div>
+
+      <!-- Solution Box (Practice Mode or Post-Submit Review) -->
+      <div id="solutionBox" class="hidden mt-4 bg-surface border border-hairline rounded-lg p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Solution</span>
+          <span id="solutionVerdict" class="text-xs font-medium"></span>
+        </div>
+        <div id="solutionText" class="text-sm leading-relaxed text-ink"></div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <button id="prevBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-hairline bg-surface text-sm font-medium text-ink hover:bg-zinc-50 transition-colors disabled:opacity-40 disabled:pointer-events-none">
+          <span>&larr; Previous</span>
+        </button>
+
+        <div class="hidden sm:block font-mono text-[11px] text-muted tracking-tight">
+          1&ndash;4 select &middot; &larr; &rarr; navigate &middot; M review
+        </div>
+
+        <button id="nextBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-hairline bg-surface text-sm font-medium text-ink hover:bg-zinc-50 transition-colors disabled:opacity-40 disabled:pointer-events-none">
+          <span>Next &rarr;</span>
+        </button>
+      </div>
+
+      <!-- Mobile Shortcut Legend -->
+      <div class="sm:hidden mt-5 text-center font-mono text-[11px] text-muted">
+        1&ndash;4 select &middot; &larr; &rarr; navigate &middot; M review
+      </div>
+    </section>
+
+    <!-- Submission & Full Review Screen -->
+    <section id="resultsView" class="hidden max-w-[820px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <p class="font-mono text-xs text-muted uppercase tracking-wider mb-1">Examination Summary</p>
+          <h2 class="text-xl font-semibold text-ink">B030101T · Differential &amp; Integral Calculus</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="backToQuestionsBtn" type="button" class="px-3.5 py-2 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:bg-zinc-50 transition-colors">
+            Back to Questions
+          </button>
+          <button id="retakeQuizBtn" type="button" class="px-3.5 py-2 rounded-md bg-ink text-white text-xs font-medium hover:bg-zinc-800 transition-colors">
+            Retake Quiz
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-px bg-hairline border border-hairline rounded-lg overflow-hidden mb-8">
+        <div class="bg-surface p-4">
+          <div class="text-[11px] text-muted mb-1">Score</div>
+          <div id="statScore" class="font-mono text-lg font-semibold tabular-nums text-ink">0 / 75</div>
+        </div>
+        <div class="bg-surface p-4">
+          <div class="text-[11px] text-muted mb-1">Percentage</div>
+          <div id="statPercent" class="font-mono text-lg font-semibold tabular-nums text-ink">0%</div>
+        </div>
+        <div class="bg-surface p-4">
+          <div class="text-[11px] text-muted mb-1">Correct</div>
+          <div id="statCorrect" class="font-mono text-lg font-semibold tabular-nums text-correct">0</div>
+        </div>
+        <div class="bg-surface p-4">
+          <div class="text-[11px] text-muted mb-1">Incorrect</div>
+          <div id="statIncorrect" class="font-mono text-lg font-semibold tabular-nums text-incorrect">0</div>
+        </div>
+        <div class="bg-surface p-4">
+          <div class="text-[11px] text-muted mb-1">Unanswered</div>
+          <div id="statUnanswered" class="font-mono text-lg font-semibold tabular-nums text-muted">0</div>
+        </div>
+        <div class="bg-surface p-4">
+          <div class="text-[11px] text-muted mb-1">Time Taken</div>
+          <div id="statTime" class="font-mono text-lg font-semibold tabular-nums text-ink">00:00:00</div>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div id="filterTabs" class="flex flex-wrap items-center gap-1.5 border-b border-hairline pb-3 mb-6"></div>
+
+      <!-- Filtered Questions List -->
+      <div id="reviewList" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Question Navigator Slide-Over Drawer -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/20 transition-opacity" aria-hidden="true"></div>
+  <aside id="questionDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-surface border-l border-hairline transform translate-x-full transition-transform duration-200 flex flex-col" aria-label="Question Navigator">
+    <div class="px-5 h-14 border-b border-hairline flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-medium text-ink">Question Navigator</h2>
+        <p id="drawerSubtext" class="font-mono text-[11px] text-muted tabular-nums">0 answered · 0 marked</p>
+      </div>
+      <button id="drawerCloseBtn" type="button" class="text-xs text-muted hover:text-ink px-2 py-1 rounded border border-hairline">
+        Close
+      </button>
+    </div>
+
+    <!-- Legend -->
+    <div class="px-5 py-3 border-b border-hairline flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted bg-canvas">
+      <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-ink inline-block"></span>Answered</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-ink bg-surface inline-block"></span>Current</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-hairline bg-surface inline-block"></span>Unanswered</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-700 inline-block"></span>Marked</span>
+    </div>
+
+    <!-- 1-75 Grid -->
+    <div class="flex-1 overflow-y-auto p-5">
+      <div id="navigatorGrid" class="grid grid-cols-5 gap-2"></div>
+    </div>
+  </aside>
+
+  <!-- Custom Submit Confirmation Modal -->
+  <div id="submitModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25">
+    <div class="bg-surface border border-hairline rounded-lg max-w-sm w-full p-6">
+      <h3 class="text-base font-semibold text-ink mb-2">Submit Examination?</h3>
+      <p id="submitModalText" class="text-sm text-muted leading-relaxed mb-6"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancelSubmitBtn" type="button" class="px-3.5 py-2 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:bg-zinc-50 transition-colors">
+          Cancel
+        </button>
+        <button id="confirmSubmitBtn" type="button" class="px-3.5 py-2 rounded-md bg-ink text-white text-xs font-medium hover:bg-zinc-800 transition-colors">
+          Submit &amp; View Solutions
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // COMPLETE DATASET: ALL 75 QUESTIONS (B030101T - Dec 2025)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 1,
+        q: "The function $f(x) = |x|$ at $x = 0$ shall be:",
+        options: ["Differentiable", "Continuous but not differentiable", "Discontinuous", "None of these"],
+        ans: 1,
+        sol: "At $x = 0$, $\\lim_{x \\to 0} |x| = 0 = f(0)$, so $f(x)$ is continuous. However, the left-hand derivative is $-1$ and the right-hand derivative is $+1$. Since LHD $\\ne$ RHD, it is not differentiable at $x = 0$."
+      },
+      {
+        id: 2,
+        q: "Out of the following four functions, identify the function for which the conditions of Rolle's theorem are satisfied:",
+        options: ["$f(x) = |x|$ in $[-1, 1]$", "$f(x) = x^2$ in $2 \\le x \\le 3$", "$f(x) = \\sin x$ in $[0, \\pi]$", "$f(x) = \\tan x$ in $0 \\le x \\le \\pi$"],
+        ans: 2,
+        sol: "For $f(x) = \\sin x$ on $[0, \\pi]$: it is continuous on $[0, \\pi]$, differentiable on $(0, \\pi)$, and $f(0) = \\sin 0 = 0 = \\sin \\pi = f(\\pi)$. In (A) $|x|$ is not differentiable at $0$; in (B) $f(2) \\ne f(3)$; in (D) $\\tan x$ is discontinuous at $\\pi/2$."
+      },
+      {
+        id: 3,
+        q: "The value of $c$ of Lagrange's mean value theorem for $f(x) = x(x - 1)$ in $[1, 2]$ is given by:",
+        options: ["$c = \\frac{5}{4}$", "$c = \\frac{3}{2}$", "$c = \\frac{7}{4}$", "$c = \\frac{11}{6}$"],
+        ans: 1,
+        sol: "Here $f(x) = x^2 - x$, so $f'(x) = 2x - 1$. Also $f(1) = 0$ and $f(2) = 2$. By Lagrange's MVT, $f'(c) = \\frac{f(2) - f(1)}{2 - 1} = 2 \\implies 2c - 1 = 2 \\implies c = \\frac{3}{2}$."
+      },
+      {
+        id: 4,
+        q: "In Lagrange's mean-value theorem $f(a + h) - f(a) = h f'(a + \\theta h)$, which one is correct?",
+        options: ["$0 \\le \\theta \\le 1$", "$\\theta > 1$", "$0 < \\theta < 1$", "$2 > \\theta > 0$"],
+        ans: 2,
+        sol: "In Lagrange's mean-value theorem, the intermediate point $c = a + \\theta h$ lies strictly between $a$ and $a + h$, which corresponds to $0 < \\theta < 1$."
+      },
+      {
+        id: 5,
+        q: "A unit vector $\\mathbf{a}$ and its derivative $\\frac{d\\mathbf{a}}{dt}$ are:",
+        options: ["Parallel", "Perpendicular", "Along the same direction", "None of these"],
+        ans: 1,
+        sol: "Since $\\mathbf{a}$ is a unit vector, $\\mathbf{a} \\cdot \\mathbf{a} = 1$. Differentiating with respect to $t$ gives $2\\mathbf{a} \\cdot \\frac{d\\mathbf{a}}{dt} = 0 \\implies \\mathbf{a} \\cdot \\frac{d\\mathbf{a}}{dt} = 0$, so they are perpendicular."
+      },
+      {
+        id: 6,
+        q: "If $\\mathbf{r} = x\\mathbf{i} + y\\mathbf{j} + z\\mathbf{k}$, then $\\frac{d^2\\mathbf{r}}{dt^2} =$",
+        options: ["$\\mathbf{i}x + \\mathbf{j}y + \\mathbf{k}z$", "$\\mathbf{i}\\frac{dx}{dt} + \\mathbf{j}\\frac{dy}{dt} + \\mathbf{k}\\frac{dz}{dt}$", "$\\mathbf{i}\\frac{d^2x}{dt^2} + \\mathbf{j}\\frac{d^2y}{dt^2} + \\mathbf{k}\\frac{d^2z}{dt^2}$", "None of these"],
+        ans: 2,
+        sol: "Since the Cartesian unit vectors $\\mathbf{i}, \\mathbf{j}, \\mathbf{k}$ are constant, differentiating $\\mathbf{r}$ twice with respect to $t$ gives $\\frac{d^2\\mathbf{r}}{dt^2} = \\mathbf{i}\\frac{d^2x}{dt^2} + \\mathbf{j}\\frac{d^2y}{dt^2} + \\mathbf{k}\\frac{d^2z}{dt^2}$."
+      },
+      {
+        id: 7,
+        q: "If the vector $\\mathbf{V} = (x + 3y)\\mathbf{i} + (y - 2z)\\mathbf{j} + (x + az)\\mathbf{k}$ is solenoidal, then the constant $a$ is:",
+        options: ["$0$", "$1$", "$-2$", "$2$"],
+        ans: 2,
+        sol: "A vector field is solenoidal if $\\nabla \\cdot \\mathbf{V} = 0$. Computing divergence: $\\frac{\\partial}{\\partial x}(x+3y) + \\frac{\\partial}{\\partial y}(y-2z) + \\frac{\\partial}{\\partial z}(x+az) = 1 + 1 + a = 0 \\implies a = -2$."
+      },
+      {
+        id: 8,
+        q: "$\\operatorname{grad}(1/r)$ is equal to:",
+        options: ["$-\\mathbf{r}/r^3$", "$\\mathbf{r}/r^3$", "$\\mathbf{r}/r^2$", "None of these"],
+        ans: 0,
+        sol: "Using $\\nabla f(r) = f'(r)\\frac{\\mathbf{r}}{r}$ for $f(r) = r^{-1}$, we get $\\nabla(1/r) = (-r^{-2})\\frac{\\mathbf{r}}{r} = -\\frac{\\mathbf{r}}{r^3}$."
+      },
+      {
+        id: 9,
+        q: "If $f$ is Riemann integrable on $[a, b]$ (with $a \\le b$), then:",
+        options: ["$\\left|\\int_a^b f(x)\\,dx\\right| = \\int_a^b |f(x)|\\,dx$", "$\\left|\\int_a^b f(x)\\,dx\\right| \\ge \\int_a^b |f(x)|\\,dx$", "$\\left|\\int_a^b f(x)\\,dx\\right| = -\\int_a^b |f(x)|\\,dx$", "$\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$"],
+        ans: 3,
+        sol: "Since $-|f(x)| \\le f(x) \\le |f(x)|$ for all $x \\in [a, b]$, integrating over $[a, b]$ yields $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$, i.e., $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+      },
+      {
+        id: 10,
+        q: "The value of $\\int_0^1 \\frac{x^n - 1}{\\log x}\\,dx$ (for $n > -1$) is:",
+        options: ["$\\log n$", "$\\log(n + 1)$", "$\\frac{1}{n}$", "$\\frac{1}{\\log(n + 1)}$"],
+        ans: 1,
+        sol: "Let $I(n) = \\int_0^1 \\frac{x^n - 1}{\\log x}\\,dx$. Differentiating under the integral sign w.r.t. $n$: $I'(n) = \\int_0^1 \\frac{x^n \\log x}{\\log x}\\,dx = \\int_0^1 x^n\\,dx = \\frac{1}{n+1}$. Integrating gives $I(n) = \\log(n+1) + C$. Since $I(0) = 0$, $C = 0$, so $I(n) = \\log(n+1)$."
+      },
+      {
+        id: 11,
+        q: "The integral $\\int_a^\\infty \\frac{dx}{x^n}$, where $a > 0$, is convergent when:",
+        options: ["$n = 1$", "$n < 1$", "$n \\le 1$", "$n > 1$"],
+        ans: 3,
+        sol: "By the $p$-test for improper integrals of the first kind, $\\int_a^\\infty \\frac{dx}{x^n}$ ($a > 0$) converges if and only if $n > 1$."
+      },
+      {
+        id: 12,
+        q: "The integral $\\int_0^1 x^{m-1}(1 - x)^{n-1}\\,dx$ is convergent when:",
+        options: ["$m > 0$", "$n > 0$", "$m > 0, n > 0$", "$m = 0, n > 1$"],
+        ans: 2,
+        sol: "This is the Beta function $B(m, n)$. The improper integral converges near $x = 0$ if $m > 0$ and near $x = 1$ if $n > 0$; thus both $m > 0$ and $n > 0$ are required."
+      },
+      {
+        id: 13,
+        q: "The integral $\\int_0^\\infty x^{n-1} e^{-x}\\,dx$ is divergent when:",
+        options: ["$n > 0$", "$n > 1$", "$n \\le 0$", "$n = \\frac{1}{2}$"],
+        ans: 2,
+        sol: "The Gamma integral $\\Gamma(n) = \\int_0^\\infty x^{n-1} e^{-x}\\,dx$ converges if and only if $n > 0$, so it diverges when $n \\le 0$."
+      },
+      {
+        id: 14,
+        q: "For $m > 0, n > 0$:",
+        options: ["$B(m, n) = \\frac{\\Gamma(m)}{\\Gamma(n)}$", "$B(m, n) = \\frac{\\Gamma(m)\\Gamma(n)}{\\Gamma(m + n)}$", "$B(m, n) = \\frac{\\Gamma(n)}{\\Gamma(m)}$", "$B(m, n) = \\frac{\\Gamma(m + n)}{\\Gamma(m)\\Gamma(n)}$"],
+        ans: 1,
+        sol: "The standard identity relating the Beta and Gamma functions for $m > 0, n > 0$ is $B(m, n) = \\frac{\\Gamma(m)\\Gamma(n)}{\\Gamma(m+n)}$."
+      },
+      {
+        id: 15,
+        q: "If $a > 0$ and $n > 0$, then the value of the integral $\\int_0^\\infty e^{-ax} x^{n-1}\\,dx$ is:",
+        options: ["$a^n \\Gamma(n)$", "$a^{-n} \\Gamma(n)$", "$\\frac{\\Gamma(n)}{2a^n}$", "$\\frac{\\Gamma(n)}{n^2}$"],
+        ans: 1,
+        sol: "Substitute $t = ax \\implies x = t/a, dx = dt/a$. The integral becomes $\\int_0^\\infty e^{-t} (t/a)^{n-1} \\frac{dt}{a} = a^{-n} \\int_0^\\infty e^{-t} t^{n-1}\\,dt = a^{-n}\\Gamma(n)$."
+      },
+      {
+        id: 16,
+        q: "The value of $\\int_0^1 x^4 (1 - x)^3\\,dx$ is:",
+        options: ["$\\frac{1}{280}$", "$\\frac{1}{180}$", "$\\frac{1}{380}$", "$\\frac{1}{80}$"],
+        ans: 0,
+        sol: "Recognize this as $B(5, 4) = \\frac{\\Gamma(5)\\Gamma(4)}{\\Gamma(9)} = \\frac{4! \\cdot 3!}{8!} = \\frac{24 \\times 6}{40320} = \\frac{144}{40320} = \\frac{1}{280}$."
+      },
+      {
+        id: 17,
+        q: "If $\\langle S_n \\rangle$ is a sequence of non-negative numbers such that $\\lim_{n \\to \\infty} S_n = l$, then:",
+        options: ["$l < 0$", "$l > 0$", "$l \\ge 0$", "$l = 1$"],
+        ans: 2,
+        sol: "By the order limit theorem, if $S_n \\ge 0$ for all $n$ and $S_n \\to l$, then $l \\ge 0$. (Strict inequality $l > 0$ is false because, for example, $S_n = 1/n \\ge 0$ has limit $l = 0$.)"
+      },
+      {
+        id: 18,
+        q: "Every subsequence of a convergent sequence is:",
+        options: ["Divergent", "Convergent", "May be convergent or divergent", "Oscillatory"],
+        ans: 1,
+        sol: "A fundamental theorem on sequences states that every subsequence of a convergent sequence is also convergent, and converges to the same limit."
+      },
+      {
+        id: 19,
+        q: "The sequence $\\langle S_n \\rangle$, where $S_n = \\frac{3n^2 + 1}{3n^2 - 1}$, converges to:",
+        options: ["$1$", "$3$", "$-1$", "$0$"],
+        ans: 0,
+        sol: "Dividing numerator and denominator by $n^2$: $\\lim_{n \\to \\infty} \\frac{3 + 1/n^2}{3 - 1/n^2} = \\frac{3 + 0}{3 - 0} = 1$."
+      },
+      {
+        id: 20,
+        q: "The series $\\sum \\frac{1}{n^p}$ is convergent if:",
+        options: ["$p < 1$", "$p = 1$", "$p > 1$", "None of these"],
+        ans: 2,
+        sol: "By the $p$-series test, $\\sum_{n=1}^\\infty \\frac{1}{n^p}$ converges if and only if $p > 1$."
+      },
+      {
+        id: 21,
+        q: "The series $\\sum u_n$ of positive terms is convergent if:",
+        options: ["$\\lim_{n \\to \\infty} u_n^{1/n} < 1$", "$\\lim_{n \\to \\infty} u_n^{1/n} > 1$", "$\\lim_{n \\to \\infty} \\frac{u_n}{u_{n+1}} < 1$", "$\\lim_{n \\to \\infty} \\left\\{ n\\left(\\frac{u_n}{u_{n+1}} - 1\\right) \\right\\} < 1$"],
+        ans: 0,
+        sol: "By Cauchy's Root Test, a positive-term series $\\sum u_n$ converges if $\\lim_{n \\to \\infty} u_n^{1/n} < 1$. (In D'Alembert's ratio test and Raabe's test, convergence requires the limit to be $> 1$.)"
+      },
+      {
+        id: 22,
+        q: "The series $1 - \\frac{1}{2^2} + \\frac{1}{3^2} - \\frac{1}{4^2} + \\dots$ is:",
+        options: ["Absolutely convergent", "Oscillatory", "Divergent", "Semi-convergent"],
+        ans: 0,
+        sol: "The series of absolute values is $\\sum_{n=1}^\\infty \\frac{1}{n^2}$, which is a convergent $p$-series ($p = 2 > 1$). Hence the given alternating series is absolutely convergent."
+      },
+      {
+        id: 23,
+        q: "The series $\\sum \\frac{1}{n^{2/3}}$ is:",
+        options: ["Convergent", "Divergent", "Oscillatory", "None of these"],
+        ans: 1,
+        sol: "Here $p = \\frac{2}{3} \\le 1$. By the $p$-series test, the series is divergent."
+      },
+      {
+        id: 24,
+        q: "$\\lim_{x \\to 0} \\frac{|x|}{x}$ is equal to:",
+        options: ["$1$", "$-1$", "$2$", "The limit does not exist"],
+        ans: 3,
+        sol: "As $x \\to 0^+$, $\\frac{|x|}{x} = \\frac{x}{x} = 1$. As $x \\to 0^-$, $\\frac{|x|}{x} = \\frac{-x}{x} = -1$. Since LHL $\\ne$ RHL, the limit does not exist. (Note: if a misprint reads $x \\to \\infty$, the limit would be $1$.)"
+      },
+      {
+        id: 25,
+        q: "The value of the triple integral $\\int_0^1 \\int_0^1 \\int_0^1 xyz\\,dx\\,dy\\,dz$ is:",
+        options: ["$\\frac{1}{2}$", "$\\frac{1}{8}$", "$\\frac{1}{4}$", "$1$"],
+        ans: 1,
+        sol: "Because the integrand is separable over constant limits: $\\left(\\int_0^1 x\\,dx\\right)\\left(\\int_0^1 y\\,dy\\right)\\left(\\int_0^1 z\\,dz\\right) = \\frac{1}{2} \\cdot \\frac{1}{2} \\cdot \\frac{1}{2} = \\frac{1}{8}$."
+      },
+      {
+        id: 26,
+        q: "The value of the triple integral $\\int_0^1 \\int_0^1 \\int_0^1 e^{x+y+z}\\,dx\\,dy\\,dz$ is:",
+        options: ["$e^3$", "$\\frac{e^3}{4}$", "$(e - 1)^3$", "$(e + 1)^3$"],
+        ans: 2,
+        sol: "Separating $e^{x+y+z} = e^x e^y e^z$, the integral equals $\\left(\\int_0^1 e^x\\,dx\\right)^3 = (e^1 - e^0)^3 = (e - 1)^3$."
+      },
+      {
+        id: 27,
+        q: "If $x, y, z \\ge 0$ and $h_1 \\le x + y + z \\le h_2$, the value of $\\iiint F(x+y+z) x^{l-1} y^{m-1} z^{n-1}\\,dx\\,dy\\,dz$ is equivalent to:",
+        options: ["$\\frac{\\Gamma(l)\\Gamma(m)\\Gamma(n)}{\\Gamma(l+m+n)} \\int_{h_1}^{h_2} F(u) u^{l+m+n-1}\\,du$", "$\\frac{\\Gamma(l)\\Gamma(m)\\Gamma(n)}{\\Gamma(l+m+n+1)} \\int_{h_1}^{h_2} F(u) u^{l+m+n-1}\\,du$", "$\\frac{\\Gamma(l)\\Gamma(m)\\Gamma(n)}{\\Gamma(l+m+n)} \\int_{h_1}^{h_2} F(u) u^{l+m+n}\\,du$", "$\\frac{\\Gamma(l)\\Gamma(m)\\Gamma(n)}{\\Gamma(l+m+n+1)} \\int_{h_1}^{h_2} F(u) u^{l+m+n}\\,du$"],
+        ans: 0,
+        sol: "This is Liouville's extension of Dirichlet's theorem: $\\iiint F(x+y+z) x^{l-1} y^{m-1} z^{n-1}\\,dx\\,dy\\,dz = \\frac{\\Gamma(l)\\Gamma(m)\\Gamma(n)}{\\Gamma(l+m+n)} \\int_{h_1}^{h_2} F(u) u^{l+m+n-1}\\,du$."
+      },
+      {
+        id: 28,
+        q: "Dirichlet's theorem $\\iint\\dots\\int x_1^{m_1-1} x_2^{m_2-1} \\dots x_n^{m_n-1}\\,dx_1\\,dx_2\\dots dx_n = \\frac{\\Gamma(m_1)\\Gamma(m_2)\\dots\\Gamma(m_n)}{\\Gamma(1 + m_1 + m_2 + \\dots + m_n)}$ holds under the condition ($x_i \\ge 0$):",
+        options: ["$x_1 + x_2 + \\dots + x_n = 1$", "$x_1 + x_2 + \\dots + x_n \\ge 1$", "$x_1 + x_2 + \\dots + x_n \\le 1$", "None of these"],
+        ans: 2,
+        sol: "Dirichlet's multiple integral theorem applies over the $n$-dimensional simplex region $x_1, x_2, \\dots, x_n \\ge 0$ and $x_1 + x_2 + \\dots + x_n \\le 1$."
+      },
+      {
+        id: 29,
+        q: "Rectification is the process of evaluating:",
+        options: ["Double integrals", "Multiple integrals", "The length of arcs of a plane curve", "The area under a plane curve"],
+        ans: 2,
+        sol: "Rectification refers to finding the arc length of a curve (whereas finding the area bounded by a curve is called quadrature)."
+      },
+      {
+        id: 30,
+        q: "The volume of the paraboloid generated by the revolution about the $x$-axis of the parabola $y^2 = 4ax$ from $x = 0$ to $x = h$ is:",
+        options: ["$2\\pi a h^2$", "$2\\pi a h$", "$\\frac{2}{3}\\pi a h^2$", "$\\frac{2}{3}\\pi a h$"],
+        ans: 0,
+        sol: "The volume of revolution about the $x$-axis is $V = \\int_0^h \\pi y^2\\,dx = \\int_0^h \\pi (4ax)\\,dx = 4\\pi a \\left[\\frac{x^2}{2}\\right]_0^h = 2\\pi a h^2$."
+      },
+      {
+        id: 31,
+        q: "In the interval $[-1, 1]$, the function $f$ defined by $f(x) = \\begin{cases} x^2 \\sin(1/x^2), & x \\ne 0 \\\\ 0, & x = 0 \\end{cases}$ is:",
+        options: ["Discontinuous", "Uniformly continuous", "Unbounded", "None of these"],
+        ans: 1,
+        sol: "Since $|x^2 \\sin(1/x^2)| \\le x^2 \\to 0 = f(0)$ as $x \\to 0$, $f$ is continuous on the closed and bounded interval $[-1, 1]$. By the Heine-Cantor theorem, every continuous function on a compact interval is uniformly continuous."
+      },
+      {
+        id: 32,
+        q: "The function $f(x) = |x - 1|$ is not differentiable at:",
+        options: ["$x = 0$", "$x = -1$", "$x = 1$", "$x = 2$"],
+        ans: 2,
+        sol: "At $x = 1$, $f(x) = |x - 1|$ has a sharp corner with LHD $= -1$ and RHD $= +1$, so it is not differentiable at $x = 1$."
+      },
+      {
+        id: 33,
+        q: "A function $\\phi(x)$ is defined as $\\phi(x) = 1 + x$ if $x \\le 2$, and $\\phi(x) = 5 - x$ if $x > 2$. Then:",
+        options: ["$\\phi(x)$ is continuous but not differentiable at $x = 2$", "$\\phi(x)$ is differentiable at every point of $\\mathbb{R}$", "$\\phi(x)$ is neither continuous nor differentiable at $x = 2$", "$\\phi(x)$ is differentiable at $x = 2$ but is not continuous at $x = 2$"],
+        ans: 0,
+        sol: "At $x = 2$: LHL $= 1 + 2 = 3$, RHL $= 5 - 2 = 3$, and $\\phi(2) = 3$, so $\\phi$ is continuous. However, LHD $= 1$ and RHD $= -1$, so $\\phi$ is not differentiable at $x = 2$."
+      },
+      {
+        id: 34,
+        q: "For any twice continuously differentiable vector field $\\mathbf{A}$, the value of $\\operatorname{div}(\\operatorname{curl} \\mathbf{A}) =$",
+        options: ["$1$", "$-1$", "$2$", "None of these"],
+        ans: 3,
+        sol: "By a standard vector calculus identity, $\\nabla \\cdot (\\nabla \\times \\mathbf{A}) = 0$ identically. Since $0$ is not listed in (A), (B), or (C), the answer is None of these."
+      },
+      {
+        id: 35,
+        q: "If $C$ is the curve $x^2 + y^2 = 1$, $z = y^2$, then by Stokes' theorem $\\oint_C (yz\\,dx + zx\\,dy + xy\\,dz)$ is:",
+        options: ["$0$", "$3$", "$5$", "None of these"],
+        ans: 0,
+        sol: "Here $\\mathbf{F} = yz\\mathbf{i} + zx\\mathbf{j} + xy\\mathbf{k} = \\nabla(xyz)$, so $\\operatorname{curl} \\mathbf{F} = \\mathbf{0}$. By Stokes' theorem, $\\oint_C \\mathbf{F}\\cdot d\\mathbf{r} = \\iint_S (\\nabla \\times \\mathbf{F}) \\cdot \\mathbf{n}\\,dS = 0$."
+      },
+      {
+        id: 36,
+        q: "The value of $\\oint_C \\mathbf{r} \\cdot d\\mathbf{r}$ over a closed curve $C$ is:",
+        options: ["$1$", "$3$", "$0$", "None of these"],
+        ans: 2,
+        sol: "Since $\\mathbf{r} \\cdot d\\mathbf{r} = x\\,dx + y\\,dy + z\\,dz = d\\left(\\frac{1}{2}r^2\\right)$ is an exact differential (and $\\nabla \\times \\mathbf{r} = \\mathbf{0}$), its line integral around any closed curve $C$ is $0$."
+      },
+      {
+        id: 37,
+        q: "Gauss divergence theorem relates to:",
+        options: ["Surface and volume integral", "Line and volume integral", "Line and surface integral", "All of these"],
+        ans: 0,
+        sol: "Gauss's divergence theorem states $\\iint_S \\mathbf{F} \\cdot \\mathbf{n}\\,dS = \\iiint_V (\\nabla \\cdot \\mathbf{F})\\,dV$, which relates a closed surface integral to a volume integral."
+      },
+      {
+        id: 38,
+        q: "For any closed surface $S$, $\\iint_S \\operatorname{curl}\\mathbf{F} \\cdot \\mathbf{n}\\,dS$ is:",
+        options: ["$3$", "$1$", "$-1$", "$0$"],
+        ans: 3,
+        sol: "Applying Gauss's divergence theorem to $\\operatorname{curl}\\mathbf{F}$ gives $\\iint_S (\\nabla \\times \\mathbf{F})\\cdot \\mathbf{n}\\,dS = \\iiint_V \\nabla \\cdot (\\nabla \\times \\mathbf{F})\\,dV = \\iiint_V 0\\,dV = 0$."
+      },
+      {
+        id: 39,
+        q: "The only written book of Hindu mathematics in the pre-medieval period is:",
+        options: ["Ganit Sar Sangrah", "Mahasiddhanta", "Aryabhatiya", "Vakshali Ganit (Bakhshali Manuscript)"],
+        ans: 3,
+        sol: "In the standard historical classification of Indian mathematics (Pre-medieval / Poorva-Madhyakal: 500 BCE – 400 CE), the Bakhshali Manuscript (Vakshali Ganit) is the only surviving written mathematical work from this period. Aryabhatiya (499 CE), Ganit Sar Sangrah (850 CE), and Mahasiddhanta (950 CE) belong to the Medieval/Golden period (400–1200 CE)."
+      },
+      {
+        id: 40,
+        q: "Who said, 'The invention of zero is so important that there is little to be said in its praise'?",
+        options: ["Shlegal", "Halsted", "Dbarghan", "Shridhar"],
+        ans: 1,
+        sol: "This famous remark praising the Indian invention of zero is attributed to the mathematician George Bruce Halsted."
+      },
+      {
+        id: 41,
+        q: "The first development in the history of mathematics was in the field of:",
+        options: ["Arithmetic", "Algebra", "Geometry", "Trigonometry"],
+        ans: 0,
+        sol: "Basic counting and number operations—Arithmetic—constituted the earliest development in the history of mathematics."
+      },
+      {
+        id: 42,
+        q: "Every bounded monotonically increasing sequence converges to:",
+        options: ["Its supremum", "Its infimum", "$0$", "$1$"],
+        ans: 0,
+        sol: "By the Monotone Convergence Theorem, a monotonically increasing sequence that is bounded above converges to its supremum (least upper bound)."
+      },
+      {
+        id: 43,
+        q: "$\\lim_{x \\to 2^+} \\frac{|x - 2|}{x - 2}$ is equal to:",
+        options: ["$-1$", "$1$", "$2$", "$-2$"],
+        ans: 1,
+        sol: "As $x \\to 2^+$, $x > 2$, so $|x - 2| = x - 2$. Thus $\\lim_{x \\to 2^+} \\frac{x - 2}{x - 2} = 1$."
+      },
+      {
+        id: 44,
+        q: "The value of $\\lim_{x \\to a} \\frac{x^m - a^m}{x - a}$ shall be:",
+        options: ["$m x^{m-1}$", "$a^{m-1}$", "$m a^{m-1}$", "$x^{m-1}$"],
+        ans: 2,
+        sol: "Using the standard limit formula (or L'Hôpital's rule: $\\lim_{x \\to a} \\frac{mx^{m-1}}{1}$), the value is $m a^{m-1}$."
+      },
+      {
+        id: 45,
+        q: "The value of $\\lim_{n \\to 0} \\sin\\frac{1}{n}$ shall be:",
+        options: ["$1$", "$-1$", "$0$", "Non-existent"],
+        ans: 3,
+        sol: "As $n \\to 0$, $1/n \\to \\pm\\infty$, causing $\\sin(1/n)$ to oscillate endlessly between $-1$ and $1$ without approaching a unique value. Hence the limit does not exist."
+      },
+      {
+        id: 46,
+        q: "The value of $\\lim_{n \\to \\infty} x^n$ (for $|x| < 1$) is:",
+        options: ["$\\infty$", "$1$", "$0$", "$-\\infty$"],
+        ans: 2,
+        sol: "For any real number $x$ with $|x| < 1$, raising $x$ to increasingly large powers drives $x^n$ toward $0$, so $\\lim_{n \\to \\infty} x^n = 0$."
+      },
+      {
+        id: 47,
+        q: "The function $f$ defined on $[-1, 1]$ by $f(x) = x$ if $x$ is rational and $f(x) = 0$ if $x$ is irrational is continuous at $x =$",
+        options: ["$0$", "$1$", "$-1, 1$", "None of these"],
+        ans: 0,
+        sol: "Because both rationals and irrationals are dense in $[-1, 1]$, continuity at $c$ requires the two branch limits to coincide: $c = 0$. Therefore, $f$ is continuous only at $x = 0$. (Note: the printed booklet contained a typo writing 'irrational' in both branches.)"
+      },
+      {
+        id: 48,
+        q: "The value of $k$ for which $f(x) = \\begin{cases} \\frac{\\sin 5x}{3x}, & \\text{if } x \\ne 0 \\\\ k, & \\text{if } x = 0 \\end{cases}$ is continuous at $x = 0$ shall be:",
+        options: ["$1/3$", "$3/5$", "$0$", "$5/3$"],
+        ans: 3,
+        sol: "For continuity at $x = 0$, $k = \\lim_{x \\to 0} \\frac{\\sin 5x}{3x} = \\frac{5}{3} \\lim_{x \\to 0} \\frac{\\sin 5x}{5x} = \\frac{5}{3}(1) = \\frac{5}{3}$."
+      },
+      {
+        id: 49,
+        q: "A function $f(x)$ is continuous at a point $x = a$ if:",
+        options: ["$\\lim_{x \\to a} f(x)$ exists", "$f(a)$ exists", "$\\lim_{x \\to a} f(x) = f(a)$", "None of these"],
+        ans: 2,
+        sol: "By definition, $f(x)$ is continuous at $x = a$ if and only if $f(a)$ is defined, $\\lim_{x \\to a} f(x)$ exists, and $\\lim_{x \\to a} f(x) = f(a)$."
+      },
+      {
+        id: 50,
+        q: "The value of $c$ of Rolle's theorem for the function $f(x) = e^x \\sin x$ in $[0, \\pi]$ is given by:",
+        options: ["$c = \\frac{3\\pi}{4}$", "$c = \\frac{\\pi}{4}$", "$c = \\frac{\\pi}{2}$", "$c = \\frac{5\\pi}{6}$"],
+        ans: 0,
+        sol: "Differentiating gives $f'(x) = e^x(\\sin x + \\cos x)$. Setting $f'(c) = 0$ yields $\\sin c + \\cos c = 0 \\implies \\tan c = -1$. In $(0, \\pi)$, the solution is $c = \\frac{3\\pi}{4}$."
+      },
+      {
+        id: 51,
+        q: "By Leibnitz's theorem, we find the $n$-th differential coefficient of the ________ of two functions.",
+        options: ["Sum", "Difference", "Product", "Quotient"],
+        ans: 2,
+        sol: "Leibnitz's theorem provides the formula for the $n$-th derivative of the product $uv$ of two differentiable functions: $D^n(uv) = \\sum_{r=0}^n \\binom{n}{r} (D^{n-r}u)(D^r v)$."
+      },
+      {
+        id: 52,
+        q: "The value of $D^n \\cos(ax + b)$ is:",
+        options: ["$a^n \\sin(ax + b)$", "$b^n \\cos(ax + b)$", "$a^n \\cos(ax + b + n\\pi/2)$", "$a^n \\sin(ax + b + n\\pi/2)$"],
+        ans: 2,
+        sol: "Since $D\\cos(ax+b) = -a\\sin(ax+b) = a\\cos(ax+b+\\pi/2)$, applying the operator $n$ times gives $D^n\\cos(ax+b) = a^n\\cos(ax + b + n\\pi/2)$."
+      },
+      {
+        id: 53,
+        q: "By Taylor's theorem, the second term in the expansion of $\\log \\sin x$ in powers of $(x - a)$ is:",
+        options: ["$(x - a)\\cot a$", "$(x - b)\\csc a$", "$(x - a)\\cot a \\csc a$", "$(x - a)^2 \\cot a$"],
+        ans: 0,
+        sol: "Let $f(x) = \\log \\sin x$. Then $f'(x) = \\frac{\\cos x}{\\sin x} = \\cot x$. Taylor's expansion about $a$ is $f(a) + (x-a)f'(a) + \\dots = \\log\\sin a + (x-a)\\cot a + \\dots$, so the second term is $(x-a)\\cot a$."
+      },
+      {
+        id: 54,
+        q: "By Maclaurin's theorem, the second term in the expansion of $\\frac{e^x}{1 + e^x}$ is:",
+        options: ["$\\frac{1}{48}x$", "$\\frac{x}{4}$", "$0$", "$-\\frac{1}{48}x^3$"],
+        ans: 1,
+        sol: "For $f(x) = \\frac{e^x}{1+e^x}$, $f(0) = \\frac{1}{2}$ and $f'(x) = \\frac{e^x}{(1+e^x)^2}$, so $f'(0) = \\frac{1}{4}$. Thus $f(x) = \\frac{1}{2} + \\frac{x}{4} - \\frac{x^3}{48} + \\dots$, making the second term $\\frac{x}{4}$."
+      },
+      {
+        id: 55,
+        q: "The value of $\\lim_{x \\to 0} \\frac{\\log \\tan x}{\\log x}$ is:",
+        options: ["$0$", "$1$", "$-1$", "$2$"],
+        ans: 1,
+        sol: "As $x \\to 0^+$, this has the $\\infty/\\infty$ form. Applying L'Hôpital's rule: $\\lim_{x \\to 0^+} \\frac{\\sec^2 x / \\tan x}{1/x} = \\lim_{x \\to 0^+} \\frac{x}{\\sin x \\cos x} = 1 \\cdot 1 = 1$."
+      },
+      {
+        id: 56,
+        q: "The value of $\\lim_{x \\to 0} \\frac{1 - \\cos x}{3x^2}$ is:",
+        options: ["$0$", "$\\frac{2}{3}$", "$\\frac{1}{6}$", "$1$"],
+        ans: 2,
+        sol: "Applying L'Hôpital's rule twice (or using $\\lim_{x\\to 0} \\frac{1 - \\cos x}{x^2} = \\frac{1}{2}$): $\\lim_{x \\to 0} \\frac{\\sin x}{6x} = \\lim_{x \\to 0} \\frac{\\cos x}{6} = \\frac{1}{6}$."
+      },
+      {
+        id: 57,
+        q: "The formula for De L'Hôpital's rule (for $0/0$ or $\\infty/\\infty$ form) is:",
+        options: ["$\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\left\\{\\frac{f'(x)}{f(x)}\\right\\}$", "$\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\left\\{\\frac{f'(x)}{g'(x)}\\right\\}$", "$\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\left\\{\\frac{f(a)}{g(a)}\\right\\}$", "$\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\left\\{\\frac{f'(a)}{g'(a)}\\right\\}$"],
+        ans: 1,
+        sol: "De L'Hôpital's rule states that if $\\lim_{x \\to a} \\frac{f(x)}{g(x)}$ gives an indeterminate form ($0/0$ or $\\infty/\\infty$), then $\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\frac{f'(x)}{g'(x)}$, provided the right-hand limit exists."
+      },
+      {
+        id: 58,
+        q: "If $u$ is a homogeneous function of $x$ and $y$ of degree $n$, then $x\\frac{\\partial u}{\\partial x} + y\\frac{\\partial u}{\\partial y}$ is equal to:",
+        options: ["$n$", "$nu$", "$n(n-1)u$", "$u$"],
+        ans: 1,
+        sol: "By Euler's theorem on homogeneous functions of degree $n$, $x\\frac{\\partial u}{\\partial x} + y\\frac{\\partial u}{\\partial y} = nu$."
+      },
+      {
+        id: 59,
+        q: "If $z = f(y/x^2)$, then $x\\frac{\\partial z}{\\partial x} + 2y\\frac{\\partial z}{\\partial y} =$",
+        options: ["$f'(y/x^2)$", "$f(y/x^2)$", "$0$", "None of these"],
+        ans: 2,
+        sol: "Let $v = y/x^2$. Then $\\frac{\\partial z}{\\partial x} = f'(v)\\left(-\\frac{2y}{x^3}\\right)$ and $\\frac{\\partial z}{\\partial y} = f'(v)\\left(\\frac{1}{x^2}\\right)$. Hence $x\\frac{\\partial z}{\\partial x} + 2y\\frac{\\partial z}{\\partial y} = -\\frac{2y}{x^2}f'(v) + \\frac{2y}{x^2}f'(v) = 0$."
+      },
+      {
+        id: 60,
+        q: "Two curves cut orthogonally if $\\tan\\phi_1 \\cdot \\tan\\phi_2$ is equal to:",
+        options: ["$1$", "$0$", "$-1$", "None of these"],
+        ans: 2,
+        sol: "The angle $\\theta$ between two polar curves satisfies $\\tan\\theta = \\frac{\\tan\\phi_1 - \\tan\\phi_2}{1 + \\tan\\phi_1\\tan\\phi_2}$. For orthogonal intersection ($\\theta = \\pi/2$), $1 + \\tan\\phi_1\\tan\\phi_2 = 0 \\implies \\tan\\phi_1\\tan\\phi_2 = -1$."
+      },
+      {
+        id: 61,
+        q: "If the $y$-axis is the tangent to the given curve at the origin, then the radius of curvature at the origin is equal to:",
+        options: ["$\\lim_{x\\to 0, y\\to 0} \\frac{x^2}{2y}$", "$\\lim_{x\\to 0, y\\to 0} \\frac{y^2}{2x}$", "$\\lim_{x\\to 0, y\\to 0} \\frac{2x}{y^2}$", "$\\lim_{x\\to 0, y\\to 0} \\frac{2y}{x^2}$"],
+        ans: 1,
+        sol: "By Newton's formula for the radius of curvature at the origin, when the $y$-axis is tangent to the curve at $(0, 0)$, $\\rho = \\lim_{x\\to 0, y\\to 0} \\frac{y^2}{2x}$. (If the $x$-axis were tangent, it would be $\\lim \\frac{x^2}{2y}$.)"
+      },
+      {
+        id: 62,
+        q: "The intrinsic formula for the radius of curvature is:",
+        options: ["$r\\frac{dr}{dp}$", "$\\frac{ds}{d\\psi}$", "$\\frac{d\\psi}{ds}$", "None of these"],
+        ans: 1,
+        sol: "In intrinsic coordinates $(s, \\psi)$, the radius of curvature is defined as $\\rho = \\frac{ds}{d\\psi}$. (Note: $r\\frac{dr}{dp}$ is the pedal formula.)"
+      },
+      {
+        id: 63,
+        q: "The relation between $p$ and $r$ for a given curve is called its:",
+        options: ["Cartesian equation", "Polar equation", "Pedal equation", "None of these"],
+        ans: 2,
+        sol: "The equation relating the radius vector $r$ and the length of the perpendicular $p$ from the pole to the tangent is called the pedal equation ($p$-$r$ equation)."
+      },
+      {
+        id: 64,
+        q: "The envelope of the straight line $y = m^2 x + \\frac{1}{m^2}$, the parameter being $m$, is:",
+        options: ["$y^2 = 4mx$", "$y^2 = 2mx$", "$y^2 = 4x$", "$y + x = m$"],
+        ans: 2,
+        sol: "Let $t = m^2$. Rewriting gives $xt^2 - yt + 1 = 0$, a quadratic in $t$. The envelope is obtained by setting the discriminant to zero: $(-y)^2 - 4(x)(1) = 0 \\implies y^2 = 4x$."
+      },
+      {
+        id: 65,
+        q: "Every curve has ________ number of involutes.",
+        options: ["Finite", "No", "Infinite", "None of these"],
+        ans: 2,
+        sol: "While a curve has a unique evolute, it possesses infinitely many involutes depending on the choice of the initial point / constant of integration."
+      },
+      {
+        id: 66,
+        q: "A closed curve has:",
+        options: ["No asymptotes", "One asymptote", "Infinitely many asymptotes", "$N$ asymptotes"],
+        ans: 0,
+        sol: "An asymptote is a line approached by a branch of a curve extending to infinity. Because a closed curve is bounded, it has no asymptotes."
+      },
+      {
+        id: 67,
+        q: "The curve $x^2 y^2 = a^2(x^2 + y^2)$ has at most how many asymptotes?",
+        options: ["Four", "Two", "One", "No"],
+        ans: 0,
+        sol: "The algebraic equation $x^2 y^2 - a^2 x^2 - a^2 y^2 = 0$ is of degree $4$, so it can have at most $4$ asymptotes. Equating coefficients of $x^2$ and $y^2$ to zero gives $y = \\pm a$ and $x = \\pm a$ (4 asymptotes)."
+      },
+      {
+        id: 68,
+        q: "If the tangents at any double point of a curve are imaginary, then the point is called:",
+        options: ["A node", "An ordinary point", "A conjugate point", "A cusp"],
+        ans: 2,
+        sol: "At a double point: real and distinct tangents give a node, real and coincident tangents give a cusp, and imaginary tangents give a conjugate (isolated) point."
+      },
+      {
+        id: 69,
+        q: "A double point on a curve is a cusp if the tangents are:",
+        options: ["Real and distinct", "Imaginary and distinct", "Imaginary and coincident", "Real and coincident"],
+        ans: 3,
+        sol: "A double point is a cusp when the two branches share the same tangent, i.e., the two tangents at that point are real and coincident."
+      },
+      {
+        id: 70,
+        q: "'To every real number there corresponds a unique point on a directed line and conversely, to every point on a directed line there corresponds a unique real number.' This is known as:",
+        options: ["Cauchy's axiom", "Weierstrass axiom", "Dedekind-Cantor axiom", "Cantor's axiom"],
+        ans: 2,
+        sol: "The one-to-one correspondence between real numbers and points on a straight line is the Dedekind-Cantor (Cantor-Dedekind) axiom."
+      },
+      {
+        id: 71,
+        q: "The least upper bound of the set $\\left\\{\\frac{1}{n} : n \\in \\mathbb{N}\\right\\}$ is:",
+        options: ["$1$", "$-1$", "$0$", "None of these"],
+        ans: 0,
+        sol: "For $S = \\{1, 1/2, 1/3, \\dots\\}$, the greatest element and least upper bound (supremum) is $1$. (Note: the fraction in the PDF scan was faint; if your booklet printed $\\{-1/n : n \\in \\mathbb{N}\\}$, the supremum would be $0$.)"
+      },
+      {
+        id: 72,
+        q: "The set of all integers is:",
+        options: ["Countable", "Uncountable", "Finite", "None of these"],
+        ans: 0,
+        sol: "The set of integers $\\mathbb{Z} = \\{0, 1, -1, 2, -2, \\dots\\}$ can be placed in bijection with $\\mathbb{N}$, so it is countably infinite (countable)."
+      },
+      {
+        id: 73,
+        q: "The value of the limit $\\lim_{n \\to \\infty} \\sum_{r=1}^n \\frac{r}{n^2 + r^2}$ is:",
+        options: ["$\\frac{1}{2}\\log 2$", "$\\frac{1}{3}\\log 2$", "$\\log 2$", "$2\\log 2$"],
+        ans: 0,
+        sol: "Rewriting as a Riemann sum: $\\lim_{n \\to \\infty} \\frac{1}{n} \\sum_{r=1}^n \\frac{r/n}{1 + (r/n)^2} = \\int_0^1 \\frac{x}{1 + x^2}\\,dx = \\left[\\frac{1}{2}\\log(1 + x^2)\\right]_0^1 = \\frac{1}{2}\\log 2$. (Note: fractions in the scanned booklet were faint; if the limit was $\\lim_{n\\to\\infty} \\sum_{r=1}^n \\frac{1}{n+r}$, its value is $\\log 2$.)"
+      },
+      {
+        id: 74,
+        q: "Let $f$ be a bounded function defined on $[a, b]$ and let $P$ be a partition of $[a, b]$. If $P^*$ is a refinement of $P$, then:",
+        options: ["$L(P^*, f) \\le L(P, f)$", "$U(P^*, f) \\le U(P, f)$", "$U(P^*, f) \\ge U(P, f)$", "$L(P^*, f) = U(P, f)$"],
+        ans: 1,
+        sol: "Refining a partition never decreases the lower Darboux sum and never increases the upper Darboux sum: $L(P, f) \\le L(P^*, f) \\le U(P^*, f) \\le U(P, f)$. Thus $U(P^*, f) \\le U(P, f)$."
+      },
+      {
+        id: 75,
+        q: "Let $f$ be a bounded function defined on the bounded interval $[a, b]$. Then $f$ is Riemann integrable on $[a, b]$ if and only if:",
+        options: ["$\\underline{\\int}_a^b f \\le \\overline{\\int}_a^b f$", "$\\underline{\\int}_a^b f < \\overline{\\int}_a^b f$", "$\\underline{\\int}_a^b f = \\overline{\\int}_a^b f$", "$\\underline{\\int}_a^b f + \\overline{\\int}_a^b f = 0$"],
+        ans: 2,
+        sol: "By definition, a bounded function $f$ on $[a, b]$ is Riemann integrable if and only if its lower Riemann integral equals its upper Riemann integral: $\\underline{\\int}_a^b f(x)\\,dx = \\overline{\\int}_a^b f(x)\\,dx$."
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const TOTAL_SECONDS = 2 * 60 * 60; // 2 hours
+    const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+
+    const state = {
+      currentIndex: 0,
+      mode: 'exam', // 'exam' | 'practice'
+      answers: new Array(QUESTIONS.length).fill(null), // 0..3 or null
+      marked: new Set(),
+      revealedSolution: new Set(), // for manual 'Show solution' in practice mode
+      submitted: false,
+      viewingResults: false,
+      activeFilter: 'all', // 'all' | 'incorrect' | 'unanswered' | 'correct' | 'marked'
+      remainingSeconds: TOTAL_SECONDS,
+      timerPaused: false,
+      timerInterval: null,
+      drawerOpen: false,
+      modalOpen: false
+    };
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const els = {
+      modeExamBtn: document.getElementById('modeExamBtn'),
+      modePracticeBtn: document.getElementById('modePracticeBtn'),
+      timerDisplay: document.getElementById('timerDisplay'),
+      timerToggleBtn: document.getElementById('timerToggleBtn'),
+      drawerToggleBtn: document.getElementById('drawerToggleBtn'),
+      answeredCounter: document.getElementById('answeredCounter'),
+      submitTopBtn: document.getElementById('submitTopBtn'),
+
+      quizView: document.getElementById('quizView'),
+      resultsView: document.getElementById('resultsView'),
+
+      questionMeta: document.getElementById('questionMeta'),
+      reviewStatusBadge: document.getElementById('reviewStatusBadge'),
+      markReviewBtn: document.getElementById('markReviewBtn'),
+      markReviewLabel: document.getElementById('markReviewLabel'),
+      questionText: document.getElementById('questionText'),
+      optionsContainer: document.getElementById('optionsContainer'),
+      clearSelectionBtn: document.getElementById('clearSelectionBtn'),
+      toggleSolutionBtn: document.getElementById('toggleSolutionBtn'),
+      solutionBox: document.getElementById('solutionBox'),
+      solutionVerdict: document.getElementById('solutionVerdict'),
+      solutionText: document.getElementById('solutionText'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+
+      drawerBackdrop: document.getElementById('drawerBackdrop'),
+      questionDrawer: document.getElementById('questionDrawer'),
+      drawerSubtext: document.getElementById('drawerSubtext'),
+      drawerCloseBtn: document.getElementById('drawerCloseBtn'),
+      navigatorGrid: document.getElementById('navigatorGrid'),
+
+      submitModal: document.getElementById('submitModal'),
+      submitModalText: document.getElementById('submitModalText'),
+      cancelSubmitBtn: document.getElementById('cancelSubmitBtn'),
+      confirmSubmitBtn: document.getElementById('confirmSubmitBtn'),
+
+      statScore: document.getElementById('statScore'),
+      statPercent: document.getElementById('statPercent'),
+      statCorrect: document.getElementById('statCorrect'),
+      statIncorrect: document.getElementById('statIncorrect'),
+      statUnanswered: document.getElementById('statUnanswered'),
+      statTime: document.getElementById('statTime'),
+      filterTabs: document.getElementById('filterTabs'),
+      reviewList: document.getElementById('reviewList'),
+      backToQuestionsBtn: document.getElementById('backToQuestionsBtn'),
+      retakeQuizBtn: document.getElementById('retakeQuizBtn')
+    };
+
+    // =========================================================================
+    // MATH RENDERING HELPER (KaTeX)
+    // =========================================================================
+    function renderMath(container) {
+      if (!container) return;
+      try {
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(container, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      } catch (err) {
+        console.error('KaTeX rendering error:', err);
+      }
+    }
+
+    // =========================================================================
+    // TIMER LOGIC
+    // =========================================================================
+    function formatTime(totalSec) {
+      const s = Math.max(0, totalSec);
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function updateTimerUI() {
+      els.timerDisplay.textContent = formatTime(state.remainingSeconds);
+      if (state.remainingSeconds <= 300 && !state.submitted) {
+        els.timerDisplay.classList.add('text-incorrect');
+        els.timerDisplay.classList.remove('text-ink');
+      } else {
+        els.timerDisplay.classList.remove('text-incorrect');
+        els.timerDisplay.classList.add('text-ink');
+      }
+      els.timerToggleBtn.textContent = state.timerPaused ? 'Resume' : 'Pause';
+      els.timerToggleBtn.disabled = state.submitted;
+      els.timerToggleBtn.classList.toggle('opacity-40', state.submitted);
+    }
+
+    function startTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (state.timerPaused || state.submitted) return;
+        state.remainingSeconds -= 1;
+        updateTimerUI();
+        if (state.remainingSeconds <= 0) {
+          finalizeSubmission();
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // RENDERING: TOP BAR & MODE
+    // =========================================================================
+    function renderTopBar() {
+      const answeredCount = state.answers.filter(a => a !== null).length;
+      els.answeredCounter.textContent = `${answeredCount}/${QUESTIONS.length}`;
+
+      // Mode switch styling
+      if (state.mode === 'exam') {
+        els.modeExamBtn.className = 'px-2.5 py-1 rounded font-medium bg-surface text-ink border border-hairline';
+        els.modePracticeBtn.className = 'px-2.5 py-1 rounded font-medium text-muted hover:text-ink border border-transparent';
+      } else {
+        els.modePracticeBtn.className = 'px-2.5 py-1 rounded font-medium bg-surface text-ink border border-hairline';
+        els.modeExamBtn.className = 'px-2.5 py-1 rounded font-medium text-muted hover:text-ink border border-transparent';
+      }
+
+      els.submitTopBtn.textContent = state.submitted ? 'Results' : 'Submit';
+    }
+
+    // =========================================================================
+    // RENDERING: QUESTION VIEW
+    // =========================================================================
+    function renderQuestion() {
+      const idx = state.currentIndex;
+      const item = QUESTIONS[idx];
+      const userAns = state.answers[idx];
+      const isMarked = state.marked.has(idx);
+      const showFeedback = state.submitted || (state.mode === 'practice' && userAns !== null);
+      const showSolBox = showFeedback || (state.mode === 'practice' && state.revealedSolution.has(idx));
+
+      // Metadata
+      els.questionMeta.textContent = `Question ${idx + 1} of ${QUESTIONS.length}`;
+      els.reviewStatusBadge.classList.toggle('hidden', !isMarked);
+      els.markReviewLabel.textContent = isMarked ? 'Marked' : 'Mark for review';
+      els.markReviewBtn.classList.toggle('text-review', isMarked);
+      els.markReviewBtn.classList.toggle('text-muted', !isMarked);
+
+      // Question text
+      els.questionText.innerHTML = item.q;
+
+      // Options
+      els.optionsContainer.innerHTML = '';
+      item.options.forEach((optText, optIdx) => {
+        const isSelected = userAns === optIdx;
+        const isCorrect = item.ans === optIdx;
+
+        let borderClass = 'border-hairline hover:border-zinc-400 bg-surface';
+        let labelBadgeClass = 'border-hairline text-muted bg-canvas';
+        let statusTag = '';
+
+        if (showFeedback) {
+          if (isCorrect) {
+            borderClass = 'border-correct bg-emerald-50/40';
+            labelBadgeClass = 'border-correct bg-correct text-white';
+            statusTag = '<span class="ml-auto text-[11px] font-medium text-correct shrink-0 pl-2">Correct</span>';
+          } else if (isSelected && !isCorrect) {
+            borderClass = 'border-incorrect bg-red-50/40';
+            labelBadgeClass = 'border-incorrect bg-incorrect text-white';
+            statusTag = '<span class="ml-auto text-[11px] font-medium text-incorrect shrink-0 pl-2">Incorrect</span>';
+          } else {
+            borderClass = 'border-hairline bg-surface opacity-70';
+          }
+        } else if (isSelected) {
+          borderClass = 'border-ink bg-zinc-50';
+          labelBadgeClass = 'border-ink bg-ink text-white';
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', String(isSelected));
+        btn.className = `w-full text-left flex items-center gap-3.5 p-3.5 rounded-md border transition-colors ${borderClass}`;
+        btn.innerHTML = `
+          <span class="font-mono text-xs font-medium w-6 h-6 rounded flex items-center justify-center border shrink-0 transition-colors ${labelBadgeClass}">
+            ${OPTION_LABELS[optIdx]}
+          </span>
+          <span class="text-sm leading-relaxed text-ink flex-1 min-w-0">${optText}</span>
+          ${statusTag}
+          <kbd class="hidden sm:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded border border-hairline bg-canvas text-muted shrink-0">${optIdx + 1}</kbd>
+        `;
+
+        btn.addEventListener('click', () => selectOption(optIdx));
+        els.optionsContainer.appendChild(btn);
+      });
+
+      // Clear selection button
+      els.clearSelectionBtn.disabled = userAns === null || state.submitted;
+
+      // Practice mode manual solution toggle
+      if (state.mode === 'practice' && !state.submitted && userAns === null) {
+        els.toggleSolutionBtn.classList.remove('hidden');
+        els.toggleSolutionBtn.textContent = state.revealedSolution.has(idx) ? 'Hide solution' : 'Show solution';
+      } else {
+        els.toggleSolutionBtn.classList.add('hidden');
+      }
+
+      // Solution box
+      if (showSolBox) {
+        els.solutionBox.classList.remove('hidden');
+        els.solutionText.innerHTML = item.sol;
+        if (userAns !== null) {
+          if (userAns === item.ans) {
+            els.solutionVerdict.textContent = `Answer: ${OPTION_LABELS[item.ans]} · Correct`;
+            els.solutionVerdict.className = 'text-xs font-medium text-correct';
+          } else {
+            els.solutionVerdict.textContent = `Your answer: ${OPTION_LABELS[userAns]} · Correct: ${OPTION_LABELS[item.ans]}`;
+            els.solutionVerdict.className = 'text-xs font-medium text-incorrect';
+          }
+        } else {
+          els.solutionVerdict.textContent = `Correct Answer: ${OPTION_LABELS[item.ans]}`;
+          els.solutionVerdict.className = 'text-xs font-medium text-muted';
+        }
+      } else {
+        els.solutionBox.classList.add('hidden');
+      }
+
+      // Prev / Next buttons
+      els.prevBtn.disabled = idx === 0;
+      els.nextBtn.disabled = idx === QUESTIONS.length - 1;
+
+      renderTopBar();
+      renderNavigatorGrid();
+      renderMath(els.quizView);
+    }
+
+    // =========================================================================
+    // RENDERING: QUESTION NAVIGATOR DRAWER
+    // =========================================================================
+    function renderNavigatorGrid() {
+      const answeredCount = state.answers.filter(a => a !== null).length;
+      els.drawerSubtext.textContent = `${answeredCount} answered · ${state.marked.size} marked`;
+
+      els.navigatorGrid.innerHTML = '';
+      QUESTIONS.forEach((item, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const userAns = state.answers[idx];
+        const isAnswered = userAns !== null;
+        const isMarked = state.marked.has(idx);
+
+        let cellClass = 'border-hairline bg-surface text-ink hover:border-zinc-400';
+
+        if (state.submitted) {
+          if (isAnswered && userAns === item.ans) {
+            cellClass = 'border-correct bg-emerald-50 text-correct';
+          } else if (isAnswered && userAns !== item.ans) {
+            cellClass = 'border-incorrect bg-red-50 text-incorrect';
+          } else {
+            cellClass = 'border-hairline bg-surface text-muted';
+          }
+        } else if (isAnswered) {
+          cellClass = 'border-ink bg-ink text-white';
+        }
+
+        if (isCurrent) {
+          cellClass += ' ring-2 ring-ink ring-offset-1';
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `relative h-10 rounded-md border font-mono text-xs font-medium tabular-nums flex items-center justify-center transition-colors ${cellClass}`;
+        btn.innerHTML = `
+          <span>${idx + 1}</span>
+          ${isMarked ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-600" aria-label="Marked for review"></span>' : ''}
+        `;
+
+        btn.addEventListener('click', () => {
+          state.currentIndex = idx;
+          if (state.viewingResults) {
+            showQuizView();
+          } else {
+            renderQuestion();
+          }
+          closeDrawer();
+        });
+
+        els.navigatorGrid.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // RENDERING: RESULTS & FULL REVIEW VIEW
+    // =========================================================================
+    function computeStats() {
+      let correct = 0;
+      let incorrect = 0;
+      let unanswered = 0;
+      QUESTIONS.forEach((q, idx) => {
+        const a = state.answers[idx];
+        if (a === null) unanswered++;
+        else if (a === q.ans) correct++;
+        else incorrect++;
+      });
+      const percent = Math.round((correct / QUESTIONS.length) * 100);
+      const elapsed = TOTAL_SECONDS - state.remainingSeconds;
+      return { correct, incorrect, unanswered, percent, elapsed };
+    }
+
+    function renderResults() {
+      const stats = computeStats();
+      els.statScore.textContent = `${stats.correct} / ${QUESTIONS.length}`;
+      els.statPercent.textContent = `${stats.percent}%`;
+      els.statCorrect.textContent = String(stats.correct);
+      els.statIncorrect.textContent = String(stats.incorrect);
+      els.statUnanswered.textContent = String(stats.unanswered);
+      els.statTime.textContent = formatTime(stats.elapsed);
+
+      const filters = [
+        { key: 'all', label: `All (${QUESTIONS.length})` },
+        { key: 'incorrect', label: `Incorrect (${stats.incorrect})` },
+        { key: 'unanswered', label: `Unanswered (${stats.unanswered})` },
+        { key: 'correct', label: `Correct (${stats.correct})` },
+        { key: 'marked', label: `Marked (${state.marked.size})` }
+      ];
+
+      els.filterTabs.innerHTML = '';
+      filters.forEach(f => {
+        const active = state.activeFilter === f.key;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-md text-xs font-medium bg-ink text-white'
+          : 'px-3 py-1.5 rounded-md text-xs font-medium text-muted hover:text-ink hover:bg-zinc-100 transition-colors';
+        btn.textContent = f.label;
+        btn.addEventListener('click', () => {
+          state.activeFilter = f.key;
+          renderResults();
+        });
+        els.filterTabs.appendChild(btn);
+      });
+
+      const filtered = QUESTIONS.map((q, idx) => ({ q, idx })).filter(({ q, idx }) => {
+        const a = state.answers[idx];
+        if (state.activeFilter === 'incorrect') return a !== null && a !== q.ans;
+        if (state.activeFilter === 'unanswered') return a === null;
+        if (state.activeFilter === 'correct') return a === q.ans;
+        if (state.activeFilter === 'marked') return state.marked.has(idx);
+        return true;
+      });
+
+      els.reviewList.innerHTML = '';
+      if (filtered.length === 0) {
+        els.reviewList.innerHTML = `
+          <div class="bg-surface border border-hairline rounded-lg p-8 text-center text-sm text-muted">
+            No questions match this filter.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(({ q, idx }) => {
+        const userAns = state.answers[idx];
+        const isCorrect = userAns === q.ans;
+        const isUnanswered = userAns === null;
+
+        let badgeHtml = '';
+        if (isUnanswered) {
+          badgeHtml = '<span class="font-mono text-[11px] text-muted border border-hairline px-2 py-0.5 rounded">Unanswered</span>';
+        } else if (isCorrect) {
+          badgeHtml = '<span class="font-mono text-[11px] text-correct border border-emerald-200 bg-emerald-50 px-2 py-0.5 rounded">Correct</span>';
+        } else {
+          badgeHtml = '<span class="font-mono text-[11px] text-incorrect border border-red-200 bg-red-50 px-2 py-0.5 rounded">Incorrect</span>';
+        }
+
+        const card = document.createElement('article');
+        card.className = 'bg-surface border border-hairline rounded-lg p-5 sm:p-6';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="font-mono text-xs text-muted">Question ${idx + 1}</span>
+            <div class="flex items-center gap-2">
+              ${state.marked.has(idx) ? '<span class="font-mono text-[11px] text-review border border-amber-200 bg-amber-50 px-2 py-0.5 rounded">Marked</span>' : ''}
+              ${badgeHtml}
+            </div>
+          </div>
+          <div class="text-sm sm:text-[15px] leading-relaxed text-ink mb-4">${q.q}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-4">
+            <div class="p-2.5 rounded border border-hairline bg-canvas">
+              <span class="text-muted block mb-0.5">Your Answer</span>
+              <span class="${isUnanswered ? 'text-muted' : (isCorrect ? 'text-correct font-medium' : 'text-incorrect font-medium')}">
+                ${isUnanswered ? 'Not answered' : `${OPTION_LABELS[userAns]}. ${q.options[userAns]}`}
+              </span>
+            </div>
+            <div class="p-2.5 rounded border border-emerald-200 bg-emerald-50/40">
+              <span class="text-muted block mb-0.5">Correct Answer</span>
+              <span class="text-correct font-medium">${OPTION_LABELS[q.ans]}. ${q.options[q.ans]}</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-hairline text-sm leading-relaxed text-ink">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-muted block mb-1">Solution</span>
+            <div>${q.sol}</div>
+          </div>
+        `;
+        els.reviewList.appendChild(card);
+      });
+
+      renderMath(els.resultsView);
+    }
+
+    // =========================================================================
+    // INTERACTIONS & STATE TRANSITIONS
+    // =========================================================================
+    function selectOption(optIdx) {
+      if (state.submitted) return;
+      state.answers[state.currentIndex] = optIdx;
+      renderQuestion();
+    }
+
+    function clearSelection() {
+      if (state.submitted) return;
+      state.answers[state.currentIndex] = null;
+      renderQuestion();
+    }
+
+    function toggleMarkForReview() {
+      const idx = state.currentIndex;
+      if (state.marked.has(idx)) {
+        state.marked.delete(idx);
+      } else {
+        state.marked.add(idx);
+      }
+      renderQuestion();
+    }
+
+    function goToPrev() {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderQuestion();
+      }
+    }
+
+    function goToNext() {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      }
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      renderQuestion();
+    }
+
+    function openDrawer() {
+      state.drawerOpen = true;
+      els.drawerBackdrop.classList.remove('hidden');
+      els.questionDrawer.classList.remove('translate-x-full');
+      renderNavigatorGrid();
+    }
+
+    function closeDrawer() {
+      state.drawerOpen = false;
+      els.drawerBackdrop.classList.add('hidden');
+      els.questionDrawer.classList.add('translate-x-full');
+    }
+
+    function openSubmitModal() {
+      if (state.submitted) {
+        showResultsView();
+        return;
+      }
+      const answeredCount = state.answers.filter(a => a !== null).length;
+      const unansweredCount = QUESTIONS.length - answeredCount;
+      els.submitModalText.textContent = `You have answered ${answeredCount} of ${QUESTIONS.length} questions (${unansweredCount} unanswered). Once submitted, your score and full step-by-step solutions will be displayed.`;
+      state.modalOpen = true;
+      els.submitModal.classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      state.modalOpen = false;
+      els.submitModal.classList.add('hidden');
+    }
+
+    function finalizeSubmission() {
+      closeSubmitModal();
+      state.submitted = true;
+      state.timerPaused = true;
+      updateTimerUI();
+      showResultsView();
+    }
+
+    function showResultsView() {
+      state.viewingResults = true;
+      els.quizView.classList.add('hidden');
+      els.resultsView.classList.remove('hidden');
+      renderTopBar();
+      renderResults();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function showQuizView() {
+      state.viewingResults = false;
+      els.resultsView.classList.add('hidden');
+      els.quizView.classList.remove('hidden');
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function resetQuiz() {
+      state.currentIndex = 0;
+      state.answers = new Array(QUESTIONS.length).fill(null);
+      state.marked.clear();
+      state.revealedSolution.clear();
+      state.submitted = false;
+      state.viewingResults = false;
+      state.activeFilter = 'all';
+      state.remainingSeconds = TOTAL_SECONDS;
+      state.timerPaused = false;
+      updateTimerUI();
+      showQuizView();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    els.modeExamBtn.addEventListener('click', () => setMode('exam'));
+    els.modePracticeBtn.addEventListener('click', () => setMode('practice'));
+
+    els.timerToggleBtn.addEventListener('click', () => {
+      if (state.submitted) return;
+      state.timerPaused = !state.timerPaused;
+      updateTimerUI();
+    });
+
+    els.drawerToggleBtn.addEventListener('click', () => {
+      if (state.drawerOpen) closeDrawer();
+      else openDrawer();
+    });
+    els.drawerCloseBtn.addEventListener('click', closeDrawer);
+    els.drawerBackdrop.addEventListener('click', closeDrawer);
+
+    els.submitTopBtn.addEventListener('click', openSubmitModal);
+    els.cancelSubmitBtn.addEventListener('click', closeSubmitModal);
+    els.confirmSubmitBtn.addEventListener('click', finalizeSubmission);
+
+    els.markReviewBtn.addEventListener('click', toggleMarkForReview);
+    els.clearSelectionBtn.addEventListener('click', clearSelection);
+    els.toggleSolutionBtn.addEventListener('click', () => {
+      const idx = state.currentIndex;
+      if (state.revealedSolution.has(idx)) state.revealedSolution.delete(idx);
+      else state.revealedSolution.add(idx);
+      renderQuestion();
+    });
+
+    els.prevBtn.addEventListener('click', goToPrev);
+    els.nextBtn.addEventListener('click', goToNext);
+
+    els.backToQuestionsBtn.addEventListener('click', showQuizView);
+    els.retakeQuizBtn.addEventListener('click', resetQuiz);
+
+    // =========================================================================
+    // KEYBOARD CONTROLS (1-4, Left/Right Arrows, M, Escape)
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (e.key === 'Escape') {
+        if (state.modalOpen) closeSubmitModal();
+        else if (state.drawerOpen) closeDrawer();
+        return;
+      }
+
+      if (state.modalOpen || state.viewingResults) return;
+
+      if (e.key === '1') {
+        e.preventDefault();
+        selectOption(0);
+      } else if (e.key === '2') {
+        e.preventDefault();
+        selectOption(1);
+      } else if (e.key === '3') {
+        e.preventDefault();
+        selectOption(2);
+      } else if (e.key === '4') {
+        e.preventDefault();
+        selectOption(3);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToPrev();
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        toggleMarkForReview();
+      }
+    });
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('load', () => {
+      updateTimerUI();
+      renderQuestion();
+      startTimer();
+    });
+  </script>
+</body>
+</html>
